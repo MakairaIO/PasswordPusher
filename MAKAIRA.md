@@ -55,6 +55,8 @@ bin/rails runner 'ExpirePushesJob.perform_now; CleanUpPushesJob.perform_now'
 
 ## One-time upgrade from the 2022 fork (runbook)
 
+**Done 2026-12-17** (releases v39/v40, backup b003, ~10 min maintenance). Kept for reference.
+
 The old fork (Rails 6.1, `passwords` table) cannot jump straight to current upstream: the
 `DropLegacyModels` migration refuses to run until upstream **v1.56.3** has copied `passwords` into
 `pushes`. v1.56.3 does that copy in a background job, which needs to be run by hand since the app
@@ -77,7 +79,8 @@ heroku config:set -a $APP \
   PWP__PW__ENABLE_RETRIEVAL_STEP=true PWP__PW__RETRIEVAL_STEP_DEFAULT=true \
   PWP__PW__ENABLE_DELETABLE_PUSHES=false
 #    (the old app ignores all of these, so setting them early is safe)
-heroku config -a $APP | grep -c '^PWP_'     # must print 12 (13 if PWP_SLACK_SIGNING_SECRET is set). Check, don't assume: a typo here fails silently
+heroku config -a $APP --json | python3 -c 'import sys,json;print(sum(k.startswith("PWP_") for k in json.load(sys.stdin)))'
+#    must print 12 (13 if PWP_SLACK_SIGNING_SECRET is set). Check, don't assume: a typo here fails silently
 #    Purge secrets that are past their limit (what the old app does when a link is opened):
 heroku run -a $APP -- bundle exec rake daily_expiration
 
