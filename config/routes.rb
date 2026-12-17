@@ -24,6 +24,9 @@ Rails.application.routes.draw do
 
     get "/pages/*id" => "pages#show", :as => :page, :format => false
 
+    # Makaira fork: Slack slash command endpoint (same path as before the upstream rebase)
+    post "/c", to: "slack_commands#create", as: :slack_command
+
     mount Mailbin::Engine => :mailbin if Rails.env.development?
 
     draw :redirects

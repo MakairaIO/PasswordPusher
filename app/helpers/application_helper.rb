@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 module ApplicationHelper
+  include MakairaBrandingHelper
+
   STOCK_LIGHT_LOGO = "logo-transparent-sm-bare.png"
   STOCK_DARK_LOGO = "logo-transparent-sm-dark-bare.png"
 
@@ -12,8 +14,13 @@ module ApplicationHelper
   #
   # @return [Hash] keys :light and :dark with logo src strings
   def brand_logo_srcs
-    light = Settings.brand&.light_logo.presence
-    dark = Settings.brand&.dark_logo.presence
+    # Makaira fork: logo depends on the request host (see MakairaBrandingHelper)
+    if (brand = current_brand)
+      light = dark = asset_path(brand.logo)
+    else
+      light = Settings.brand&.light_logo.presence
+      dark = Settings.brand&.dark_logo.presence
+    end
     {
       light: light || dark || asset_path(STOCK_LIGHT_LOGO),
       dark: dark || light || asset_path(STOCK_DARK_LOGO)
@@ -22,7 +29,7 @@ module ApplicationHelper
 
   # Set the HTML title for the page with a trailing site identifier.
   def title(content)
-    content_for(:html_title) { "#{content} | #{Settings.brand.title}" }
+    content_for(:html_title) { "#{content} | #{brand_title}" }
   end
 
   # Set the HTML title for the page _without_ the trailing site identifier.

@@ -2,3 +2,8 @@
 # so this one flag is read explicitly. It lets test/mailers/devise_mailer_test.rb run with the
 # account email modules (confirmable, lockable, recoverable) loaded.
 enable_user_account_emails: <%= ENV["PWP__ENABLE_USER_ACCOUNT_EMAILS"] == "true" %>
+
+# Makaira fork: off so upstream branding tests run against Settings.brand;
+# test/integration/makaira_branding_test.rb turns it on.
+brand:
+  makaira_host_branding: false

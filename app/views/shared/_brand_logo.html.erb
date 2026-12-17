@@ -12,7 +12,7 @@
 <% srcs = brand_logo_srcs %>
 <% light_src = srcs[:light] %>
 <% dark_src = srcs[:dark] %>
-<% logo_alt = Settings.brand&.title.presence || _("Password Pusher Logo") %>
+<% logo_alt = brand_title.presence || _("Password Pusher Logo") %>
 <% img_opts = { alt: logo_alt, class: "logo-light #{css_class}".strip }
    if height.present?
      img_opts[:height] = height

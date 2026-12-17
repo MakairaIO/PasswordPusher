@@ -266,7 +266,7 @@ msgstr "Sie verwenden die neueste Version."
 msgid "day"
 msgid_plural "days"
 msgstr[0] "Tag"
-msgstr[1] "Tage"
+msgstr[1] "Tagen"
 
 #: ../../../app/helpers/share_message_helper.rb:14
 msgid "The link and content will be deleted upon expiration."
@@ -298,7 +298,7 @@ msgstr "WICHTIGE HINWEISE:"
 msgid "view"
 msgid_plural "views"
 msgstr[0] "Aufruf"
-msgstr[1] "Aufrufe"
+msgstr[1] "Aufrufen"
 
 #: ../../../app/helpers/share_message_helper.rb:49
 msgid "This link is valid for %{days}, or %{views}, whichever occurs first."
@@ -3059,7 +3059,7 @@ msgstr "Ablaufdatum in Ansichten"
 #: ../../../app/views/pushes/_url_form.html.erb:79
 #: ../../../app/views/pushes/print_preview.html.erb:16
 msgid "(whichever comes first)"
-msgstr "(Welcher Fall auch immer zuerst eintritt …)"
+msgstr "(je nachdem, was zuerst eintritt)"
 
 #: ../../../app/views/pushes/_files_form.html.erb:143
 #: ../../../app/views/pushes/_form.html.erb:167
@@ -3073,9 +3073,7 @@ msgstr "Verwenden Sie einen 1-Klick-Abrufschritt"
 #: ../../../app/views/pushes/_qr_form.html.erb:149
 #: ../../../app/views/pushes/audit.html.erb:70
 msgid "Helps to avoid chat systems and URL scanners from eating up views."
-msgstr ""
-"Schutz gegen Chat-Systeme und URL-Scanner, die die Anzahl der Ansichten „auffr"
-"essen“ können."
+msgstr "Schutz gegen Chat-Systeme und URL-Scanner, die Aufrufe verbrauchen können."
 
 #: ../../../app/views/pushes/_files_form.html.erb:152
 #: ../../../app/views/pushes/_form.html.erb:176
@@ -3180,7 +3178,7 @@ msgstr "Pushe..."
 #: ../../../app/views/pushes/_qr_form.html.erb:208
 #: ../../../app/views/pushes/_url_form.html.erb:144
 msgid "Push It!"
-msgstr "Push It!"
+msgstr "Push it!"
 
 #: ../../../app/views/pushes/_form.html.erb:1
 msgid "Securely Send a Password"
@@ -3366,8 +3364,8 @@ msgstr "Ablauf nach"
 #: ../../../app/views/pushes/audit.html.erb:35
 msgid "View"
 msgid_plural "Views"
-msgstr[0] "Ansicht"
-msgstr[1] "Ansichten"
+msgstr[0] "Aufruf"
+msgstr[1] "Aufrufen"
 
 #: ../../../app/views/pushes/audit.html.erb:36
 msgid "The push expires after this number of views."
@@ -3384,7 +3382,7 @@ msgstr "Der Push läuft nach dieser Anzahl von Aufrufen ab."
 msgid "Day"
 msgid_plural "Days"
 msgstr[0] "Tag"
-msgstr[1] "Tage"
+msgstr[1] "Tagen"
 
 #: ../../../app/views/pushes/audit.html.erb:44
 msgid "The push expires after this number of days."
@@ -3799,12 +3797,12 @@ msgstr "Die Botschaft ist verschwommen. Um diese anzuzeigen, klicken Sie unten."
 #: ../../../app/views/pushes/show.html.erb:41
 #: ../../../app/views/pushes/show.html.erb:75
 msgid "This secret link and all content will be deleted in"
-msgstr "Der geheime Link und sämtlicher Inhalt wird gelöscht in"
+msgstr "Der geheime Link und sämtlicher Inhalt wird gelöscht nach"
 
 #: ../../../app/views/pushes/show.html.erb:46
 #: ../../../app/views/pushes/show.html.erb:80
 msgid "0 more views"
-msgstr "0 weitere Aufrufe"
+msgstr "0 weiteren Aufrufen"
 
 #: ../../../app/views/pushes/show.html.erb:47
 #: ../../../app/views/pushes/show.html.erb:81
@@ -3815,8 +3813,8 @@ msgstr "(dies ist die letzte Ansicht)."
 #: ../../../app/views/pushes/show.html.erb:84
 msgid "more view"
 msgid_plural "more views"
-msgstr[0] "weitere Ansicht"
-msgstr[1] "weitere Ansichten"
+msgstr[0] "weiteren Aufruf"
+msgstr[1] "weiteren Aufrufen"
 
 #: ../../../app/views/pushes/show.html.erb:51
 #: ../../../app/views/pushes/show.html.erb:85

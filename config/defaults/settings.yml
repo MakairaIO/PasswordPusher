@@ -969,6 +969,13 @@ brand:
   #
   show_footer_menu: true
 
+  ### Makaira fork: pick brand (Makaira/Marmalade) by request host.
+  # See app/helpers/makaira_branding_helper.rb. Set false to use the brand settings in this file.
+  #
+  # Environment variable override: PWP__BRAND__MAKAIRA_HOST_BRANDING='false'
+  #
+  makaira_host_branding: true
+
   ### Site logo
   #
   # ..for both a light and dark theme
