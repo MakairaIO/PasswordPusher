@@ -70,11 +70,11 @@ class SlackCommandsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
-  test "rejects everything when no signing secret is configured" do
+  test "accepts unsigned requests when no signing secret is configured" do
     ENV.delete("PWP_SLACK_SIGNING_SECRET")
-    assert_no_difference("Push.count") do
-      slack_post({command: "/pwpush", text: "hunter22!"})
+    assert_difference("Push.count", 1) do
+      post slack_command_path, params: {command: "/pwpush", text: "hunter22 and more"}
     end
-    assert_response :unauthorized
+    assert_response :success
   end
 end

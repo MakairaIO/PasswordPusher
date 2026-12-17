@@ -5,10 +5,11 @@
 # Upstream removed the Slack integration in Nov 2023 (#1626); this is a port of
 # the old CommandsController onto the current Push model.
 #
-# Unlike the old controller, every request must carry a valid Slack request
-# signature (https://api.slack.com/authentication/verifying-requests-from-slack).
-# Configure the app's signing secret via the PWP_SLACK_SIGNING_SECRET env var.
-# Without it the endpoint rejects all requests.
+# Optional Slack request signature check
+# (https://api.slack.com/authentication/verifying-requests-from-slack):
+# when PWP_SLACK_SIGNING_SECRET is set, unsigned/forged requests are rejected.
+# When it is not set, any request is accepted, like the old controller. That is
+# acceptable because anonymous push creation is open via the web form/API anyway.
 class SlackCommandsController < ApplicationController
   include LogEvents
 
@@ -59,11 +60,12 @@ class SlackCommandsController < ApplicationController
 
   def verify_slack_signature
     signing_secret = ENV["PWP_SLACK_SIGNING_SECRET"].to_s
+    return if signing_secret.empty?
+
     timestamp = request.headers["X-Slack-Request-Timestamp"].to_s
     signature = request.headers["X-Slack-Signature"].to_s
 
-    valid = signing_secret.present? &&
-      timestamp.match?(/\A\d+\z/) &&
+    valid = timestamp.match?(/\A\d+\z/) &&
       (Time.now.to_i - timestamp.to_i).abs <= MAX_REQUEST_AGE &&
       signature.present? &&
       ActiveSupport::SecurityUtils.secure_compare(

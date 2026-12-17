@@ -10,7 +10,7 @@ Keep this list short; everything else should stay identical to upstream so syncs
 
 | Change | Files |
 |---|---|
-| Slack slash command `/pwpush <secret>` at `POST /c` (removed upstream in #1626). Requests must be signed by Slack (`PWP_SLACK_SIGNING_SECRET`). | `app/controllers/slack_commands_controller.rb`, `config/routes.rb` |
+| Slack slash command `/pwpush <secret>` at `POST /c` (removed upstream in #1626). If `PWP_SLACK_SIGNING_SECRET` is set, requests must be signed by Slack; otherwise any request is accepted (as before). | `app/controllers/slack_commands_controller.rb`, `config/routes.rb` |
 | Per-host branding: `secrets.makaira.io` → Makaira, every other host → Marmalade. Toggle `PWP__BRAND__MAKAIRA_HOST_BRANDING=false`. | `app/helpers/makaira_branding_helper.rb`, `app/assets/images/makaira/`, one-line swaps in layouts/header/logo |
 | Text push form: "Push it!" right under the payload; "(whichever comes first)", extra options and "save as default" hidden. | `app/views/pushes/_form.html.erb` |
 | German wording (dative "Tagen/Aufrufen", etc.). | `config/locales/gettext/de/app.po` + compiled `.mo` |
@@ -34,7 +34,7 @@ Run `bundle-audit check --update` before every deploy.
 | Variable | Value | Why |
 |---|---|---|
 | `PWPUSH_MASTER_KEY` | (existing) | Decrypts stored secrets. Never change it. |
-| `PWP_SLACK_SIGNING_SECRET` | Slack app → Basic Information → Signing Secret | Without it `/pwpush` returns 401. |
+| `PWP_SLACK_SIGNING_SECRET` | optional: Slack app → Basic Information → Signing Secret | If set, only requests signed by Slack are accepted on `/c`. Not required: the web form is open to anyone anyway. |
 | `PWP__DISABLE_LOGINS` / `PWP__DISABLE_SIGNUPS` | `true` / `true` | There are no user accounts. Without these every page redirects to `/first_run`. |
 | `PWP__PW__EXPIRE_AFTER_DAYS_DEFAULT` / `_MIN` / `_MAX` | `30` / `1` / `90` | Upstream ignores the old `EXPIRE_AFTER_*` vars (default would become 7 days). |
 | `PWP__PW__EXPIRE_AFTER_VIEWS_DEFAULT` / `_MIN` / `_MAX` | `1` / `1` / `100` | Same (default would become 5 views). |
@@ -75,10 +75,9 @@ heroku config:set -a $APP \
   PWP__PW__EXPIRE_AFTER_DAYS_DEFAULT=30 PWP__PW__EXPIRE_AFTER_DAYS_MIN=1 PWP__PW__EXPIRE_AFTER_DAYS_MAX=90 \
   PWP__PW__EXPIRE_AFTER_VIEWS_DEFAULT=1 PWP__PW__EXPIRE_AFTER_VIEWS_MIN=1 PWP__PW__EXPIRE_AFTER_VIEWS_MAX=100 \
   PWP__PW__ENABLE_RETRIEVAL_STEP=true PWP__PW__RETRIEVAL_STEP_DEFAULT=true \
-  PWP__PW__ENABLE_DELETABLE_PUSHES=false \
-  PWP_SLACK_SIGNING_SECRET=<from Slack>
+  PWP__PW__ENABLE_DELETABLE_PUSHES=false
 #    (the old app ignores all of these, so setting them early is safe)
-heroku config -a $APP | grep -c '^PWP'      # must print 13. Check, don't assume: a typo here fails silently
+heroku config -a $APP | grep -c '^PWP_'     # must print 12 (13 if PWP_SLACK_SIGNING_SECRET is set). Check, don't assume: a typo here fails silently
 #    Purge secrets that are past their limit (what the old app does when a link is opened):
 heroku run -a $APP -- bundle exec rake daily_expiration
 
