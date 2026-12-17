@@ -42,16 +42,25 @@ Run `bundle-audit check --update` before every deploy.
 | `PWP__PW__ENABLE_DELETABLE_PUSHES` | `false` | Old setup had it off; upstream default is on. |
 | `PWP__DEFAULT_LOCALE` | `de` | (existing) |
 
-Background jobs (scheduled cleanup of expired pushes) need a `worker` dyno. Without one, pushes still expire
-when they are opened, as with the old version.
+**Expiry cleanup must be scheduled.** A push only expires on its own when someone opens the link. Unopened
+links past their limit keep their encrypted payload until a cleanup job runs. Upstream runs these jobs on a
+`worker` dyno; we use Heroku Scheduler instead (add-on `scheduler`, hourly job):
+
+```sh
+bin/rails runner 'ExpirePushesJob.perform_now; CleanUpPushesJob.perform_now'
+```
+
+(The old fork shipped `rake daily_expiration` for the same purpose, but it was never scheduled. By
+2026-12, 817 of 818 "active" secrets were past their expiry, some from 2022.)
 
 ## One-time upgrade from the 2022 fork (runbook)
 
 The old fork (Rails 6.1, `passwords` table) cannot jump straight to current upstream: the
 `DropLegacyModels` migration refuses to run until upstream **v1.56.3** has copied `passwords` into
 `pushes`. v1.56.3 does that copy in a background job, which needs to be run by hand since the app
-has no worker dyno. Rehearsed end to end against a copy of the production schema (old data
-decrypts, view limits kept, branding/German/form/Slack verified).
+has no worker dyno. Rehearsed 2026-12-17 on a temporary Heroku app with a copy of the production
+database: 1038/1038 pushes copied, every non-empty secret decrypts (5 were already empty in the old
+data), branding/German/defaults/form/Slack verified over HTTPS. Steps 1+2 took about 10 minutes.
 
 Expected outage on both domains: about 15 minutes (two builds). Run from this repo with the Heroku CLI.
 
@@ -69,6 +78,9 @@ heroku config:set -a $APP \
   PWP__PW__ENABLE_DELETABLE_PUSHES=false \
   PWP_SLACK_SIGNING_SECRET=<from Slack>
 #    (the old app ignores all of these, so setting them early is safe)
+heroku config -a $APP | grep -c '^PWP'      # must print 13. Check, don't assume: a typo here fails silently
+#    Purge secrets that are past their limit (what the old app does when a link is opened):
+heroku run -a $APP -- bundle exec rake daily_expiration
 
 # 1. Step one: upstream v1.56.3 + data copy
 heroku maintenance:on -a $APP
@@ -91,12 +103,17 @@ heroku config:unset -a $APP EXPIRE_AFTER_DAYS_DEFAULT EXPIRE_AFTER_DAYS_MAX EXPI
   RETRIEVAL_STEP_DEFAULT RETRIEVAL_STEP_ENABLED DELETABLE_PASSWORDS_DEFAULT DELETABLE_PASSWORDS_ENABLED NODE_OPTIONS
 heroku maintenance:off -a $APP
 
-# 4. Smoke test
+# 4. Schedule cleanup (see "Expiry cleanup" above)
+heroku addons:create scheduler:standard -a $APP
+heroku addons:open scheduler -a $APP   # add hourly job:
+#   bin/rails runner 'ExpirePushesJob.perform_now; CleanUpPushesJob.perform_now'
+
+# 5. Smoke test
 #    - https://secrets.makaira.io and https://secrets.marmalade.group: right logo/title, German UI, defaults 30 days / 1 view
 #    - open an existing secret link from before the upgrade
 #    - create a secret via the form and via /pwpush in Slack, open both
 
-# 5. Make master match production
+# 6. Make master match production
 git push origin makaira-upstream-rebase:master   # fast-forward; old master history is kept
 #    then switch automatic deploys back on if wanted
 ```
